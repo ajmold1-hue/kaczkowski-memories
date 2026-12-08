@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaczkowski Memories">
+<title>Kaczkowski Memories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf4e6;--ink:#1f2a36;--muted:#62707e;--teal:#1f6f6b;--tealdk:#154d4a;--coral:#d8553a;--gold:#e8ac2b;--card:#fffdf7;--line:#e6d9bf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{background-image:radial-gradient(#e9dcc2 1px,transparent 1px);background-size:22px 22px}
+.serif{font-family:"Playfair Display",Georgia,serif}.hand{font-family:Caveat,"Bradley Hand","Segoe Script",cursive}
+button{font:inherit;cursor:pointer}
+/* home */
+#home{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+.hero{background:linear-gradient(160deg,var(--tealdk),var(--teal));color:#fff7e6;text-align:center;padding:calc(env(safe-area-inset-top) + 26px) 18px 54px;border-radius:0 0 50% 50% / 0 0 34px 34px;position:relative;overflow:hidden}
+.hero h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:38px;line-height:1.05;letter-spacing:.3px}
+.hero .tag{margin:8px 0 0;font-family:Caveat,"Bradley Hand",cursive;font-size:29px;color:#ffd978;line-height:1.1}
+.collage{position:relative;height:230px;margin:22px auto 0;max-width:360px}
+.pol{position:absolute;width:128px;background:#fffdf7;padding:7px 7px 24px;box-shadow:0 6px 16px #0006;border:0}
+.pol img{width:100%;height:150px;object-fit:cover;display:block;background:#ddd}
+.pol::before{content:"";position:absolute;left:50%;top:-10px;width:56px;height:20px;margin-left:-28px;background:#e8ac2bcc;transform:rotate(-3deg)}
+.pol:nth-child(1){left:2%;top:26px;transform:rotate(-9deg)}
+.pol:nth-child(2){left:50%;margin-left:-72px;top:0;width:144px;transform:rotate(2deg);z-index:2}
+.pol:nth-child(2) img{height:172px}
+.pol:nth-child(3){right:2%;top:30px;transform:rotate(9deg)}
+.stats{margin:22px 0 0;font-size:19px;color:#e9f3ef}
+.wrap{padding:0 16px}
+.acts{display:grid;gap:12px;margin:22px 0 6px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:23px;font-weight:700;padding:18px 14px;border-radius:18px;border:3px solid transparent;box-shadow:0 3px 0 #0002}
+.big.coral{background:var(--coral);color:#fff}
+.big.ghost{background:var(--card);color:var(--tealdk);border-color:var(--teal)}
+.big.teal{background:var(--teal);color:#fff}
+.big.gold{background:var(--gold);color:#3a2a05}
+h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0 4px;color:var(--tealdk)}
+.hint{margin:0 0 12px;color:var(--muted);font-size:18px}
+.yrs{display:grid;grid-template-columns:1fr;gap:12px}
+.yr{border:0;border-radius:18px;padding:16px 10px 14px;color:#fff;text-align:center;box-shadow:0 3px 0 #0003;min-height:104px}
+.yr b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:34px;line-height:1.1}
+.yr span{display:block;font-size:17px;margin-top:4px;opacity:.95}
+.yr.unk{background:repeating-linear-gradient(45deg,#fffdf7,#fffdf7 10px,#f3ead6 10px,#f3ead6 20px);color:var(--ink);border:3px dashed #a8b0b8}
+.late{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;color:var(--ink)}
+.late img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:0 0 auto;border:3px solid #fff;box-shadow:0 1px 4px #0004}
+.late p{margin:0;font-size:18px;line-height:1.3}.late small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.empty-late{background:#fff7e0;border:2px dashed var(--gold);border-radius:16px;padding:14px;font-size:19px;line-height:1.35}
+/* stories view */
+#storiesView{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.stt{font-size:23px;color:var(--tealdk);font-weight:700}
+#slist{padding:12px 14px}
+.scard{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;margin:0 0 12px;color:var(--ink);box-shadow:0 2px 0 #0001}
+.scard img{width:96px;height:96px;object-fit:cover;border:4px solid #fff;box-shadow:0 1px 5px #0005;border-radius:6px;flex:0 0 auto;align-self:flex-start}
+.scard h3{margin:0 0 4px;font-family:"Playfair Display",Georgia,serif;font-size:21px;color:var(--tealdk)}
+.scard p{margin:0 0 6px;font-size:18px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.scard p b{color:var(--coral)}
+.scard small{color:var(--muted);font-size:16px}
+#sempty{padding:30px 20px;text-align:center;color:var(--muted);font-size:20px;line-height:1.4}
+/* browse */
+#browse{display:none;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.bar2{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;border-bottom:2px solid var(--line);display:flex;gap:8px;align-items:center}
+.bar2 .home{flex:0 0 auto;background:var(--teal);color:#fff;border:0;border-radius:12px;font-size:19px;padding:11px 14px}
+#years{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#years button{flex:0 0 auto;font-size:20px;padding:10px 16px;border-radius:999px;border:2px solid var(--teal);background:var(--card);color:var(--tealdk)}
+#years button.on{background:var(--teal);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:14px}
+.tile{position:relative;aspect-ratio:1;border:0;padding:5px;border-radius:6px;background:#fffdf7;box-shadow:0 2px 6px #0004}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .dot{position:absolute;right:-6px;top:-8px;background:var(--coral);color:#fff;border-radius:999px;font:700 15px system-ui;padding:3px 9px;box-shadow:0 1px 3px #0005}
+#empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:19px}
+/* viewer */
+#viewer{position:fixed;inset:0;background:#12161b;color:#fff;display:none;flex-direction:column;z-index:20}
+#viewer.open{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;font-size:19px}
+.top button{font-size:20px;color:#fff;background:#2a3440;border:0;border-radius:10px;padding:10px 16px}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoomer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;will-change:transform}
+.zbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.zbtns button{width:56px;height:56px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:32px;line-height:1;box-shadow:0 2px 6px #0008}
+#stage img{transition:transform .25s;max-width:100%;max-height:100%;-webkit-user-drag:none;pointer-events:none}
+#stories{max-height:26vh;overflow:auto;padding:8px 16px;background:#1b222a;font-size:19px;line-height:1.35}
+#stories p{margin:8px 0}#stories b{color:#ffd978}#stories .none{color:#9fb0bf}
+.bar{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 12px);background:#12161b}
+.bar button{font-size:19px;color:#fff;background:#2a3440;border:0;border-radius:12px;padding:15px 4px}
+.bar button.main{background:var(--coral)}
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.65);display:none;align-items:flex-end;z-index:30}
+.sheet.open{display:flex}
+.panel{width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.panel h2{margin:0 0 10px;font-family:"Playfair Display",Georgia,serif;font-size:26px;color:var(--tealdk)}
+.panel label{display:block;font-size:17px;color:var(--muted);margin:10px 0 4px}
+.panel input,.panel textarea{width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.panel textarea{height:150px}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;font-size:21px;padding:14px;border-radius:12px;border:0}
+.save{background:var(--teal);color:#fff}.cancel{background:#eadfc6;color:var(--ink)}
+.steps{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;margin:0 0 14px;font-size:20px;line-height:1.35}
+.steps li::before{content:counter(s);flex:0 0 40px;height:40px;border-radius:50%;background:var(--coral);color:#fff;font:700 22px system-ui;display:flex;align-items:center;justify-content:center}
+.steps b{color:var(--tealdk)}
+.ydec{font-family:"Playfair Display",Georgia,serif;font-size:21px;color:var(--tealdk);margin:16px 0 6px}
+.yrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.yb{font:inherit;font-size:20px;padding:13px 0;border-radius:12px;border:2px solid var(--teal);background:#fff;color:var(--tealdk)}
+.yb.on{background:var(--teal);color:#fff}
+.yb.unk{width:100%;margin-top:12px;border-style:dashed;border-color:#8a96a3;color:var(--ink);font-size:21px;padding:15px 0}
+.tip{background:#fff7e0;border:2px dashed var(--gold);border-radius:14px;padding:12px;font-size:18px;line-height:1.35;margin-top:4px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:#000c;color:#fff;font:18px system-ui;padding:10px 18px;border-radius:999px;z-index:40;display:none;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <section class="hero">
+    <h1>Kaczkowski<br>Memories</h1>
+    <p class="tag">Every picture has a story. Help us remember it.</p>
+    <div class="collage" id="collage"></div>
+    <p class="stats" id="stats"></p>
+  </section>
+  <div class="wrap">
+    <div class="acts">
+      <button class="big coral" id="goBrowse">Look at the photos</button>
+      <button class="big teal" id="goStories">Photos with stories</button>
+      <button class="big gold" id="surprise">Surprise me with a photo</button>
+      <button class="big ghost" id="helpBtn">How to use this</button>
+    </div>
+    <h2 class="sec">Pick a time period</h2>
+    <p class="hint">Tap one to see the photos from then.</p>
+    <div class="yrs" id="yrs"></div>
+    <h2 class="sec">Latest stories</h2>
+    <div id="late"></div>
+  </div>
+</main>
+
+<main id="storiesView" style="display:none">
+  <div class="bar2"><button class="home" id="sHome">Home</button><span class="serif stt" id="stitle"></span></div>
+  <div id="slist"></div>
+  <div id="sempty" hidden>No stories yet. Open any photo and tap <b>Add story</b> to be the first.</div>
+</main>
+
+<main id="browse">
+  <div class="bar2"><button class="home" id="toHome">Home</button><nav id="years"></nav></div>
+  <div id="grid"></div>
+  <div id="empty" hidden>No photos for this year yet.</div>
+</main>
+
+<div id="viewer">
+  <div class="top"><button id="close">Back</button><span id="count"></span><button id="setYear">Set year</button></div>
+  <div id="stage"><div id="zoomer"><img id="big" alt=""></div><div class="zbtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div></div>
+  <div id="stories"></div>
+  <div class="bar">
+    <button id="prev">Previous</button>
+    <button id="rot">Turn</button>
+    <button id="add" class="main">Add story</button>
+    <button id="next">Next</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel">
+  <h2>Tell the story</h2>
+  <label for="who">Your name</label><input id="who" autocomplete="name">
+  <label for="txt">Who is in the photo, where, and when? What do you remember?</label>
+  <textarea id="txt"></textarea>
+  <div class="row"><button class="cancel" id="cancel">Cancel</button><button class="save" id="save">Save</button></div>
+</div></div>
+
+<div class="sheet" id="help"><div class="panel">
+  <h2>How to use Kaczkowski Memories</h2>
+  <ol class="steps">
+    <li><div><b>Pick a time period.</b> Tap a button on the home page, like 1940 to 1949. Photos we have not placed yet are in "Year unknown."</div></li>
+    <li><div><b>Tap a photo</b> to make it big. Swipe left or right, or tap Next and Previous, to move through the photos.</div></li>
+    <li><div><b>Tap Add story</b> and type what you remember: who is in the photo, where it was, and when. Even a few words help.</div></li>
+    <li><div><b>Want a closer look?</b> Pinch with two fingers, or double tap, or use the + and - buttons on the photo. Drag to move around. Double tap again to zoom back out.</div></li>
+    <li><div><b>Know the year?</b> Tap <b>Set year</b> at the top of the photo and pick it. The photo gets that year, and moves to the right time period if it needs to, for the whole family.</div></li>
+    <li><div><b>Photo sideways?</b> Tap Turn until it looks right.</div></li>
+    <li><div><b>Everyone sees your story.</b> What you write is saved for the whole family, with your name next to it. A small number on a photo means someone already added a story. Tap <b>Photos with stories</b> on the home page to read them all.</div></li>
+  </ol>
+  <div class="tip">Tip for iPhone: tap the Share button in Safari, then Add to Home Screen. The app will sit on your phone like any other app.</div>
+  <div class="row"><button class="save" id="helpClose">Got it</button></div>
+</div></div>
+
+<div class="sheet" id="yearSheet"><div class="panel">
+  <h2>When was this photo taken?</h2>
+  <p class="hint" style="margin:0">Tap the year. A good guess is fine, and anyone can change it later.</p>
+  <div id="yearGrid"></div>
+  <div class="row"><button class="cancel" id="yearCancel">Cancel</button></div>
+</div></div>
+
+<div id="toast"></div>
+<script src="data.js"></script>
+<script>
+/* Shared stories live in a Google Sheet through a small Apps Script web address.
+   Paste that address between the quotes below. Left empty, the app saves on this device only. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxb7gwTLC6YMN1kDYvwQmt0ourWxz0W1guhEdxx1W1yg-rIHaa6MbGbGd9MhHhRB8e9Vg/exec';
+
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer;
+function toast(msg, ms){
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, ms || 2500);
+}
+const Store = {
+  data: Object.assign({ stories: {}, turns: {}, years: {} }, LS.get('km:cache', {})),
+  out: LS.get('km:out', []),
+  busy: false,
+  stories(id){ return this.data.stories[id] || []; },
+  rot(id){ return this.data.turns[id] || 0; },
+  yearOf(p){ const y = this.data.years[p.id]; return y === undefined ? (p.year || 0) : y; },
+  save(){ LS.set('km:cache', this.data); LS.set('km:out', this.out); },
+  apply(it){
+    if(it.type === 'story'){ (this.data.stories[it.photo] = this.data.stories[it.photo] || []).push({ who: it.who, text: it.story, at: it.time }); }
+    else if(it.type === 'turn'){ this.data.turns[it.photo] = it.deg; }
+    else if(it.type === 'year'){ this.data.years[it.photo] = it.year; }
+  },
+  add(it){
+    it.time = new Date().toISOString();
+    this.apply(it);
+    if(API_URL) this.out.push(it);
+    this.save();
+    this.flush();
+  },
+  async post(it){
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(it) });
+    const j = await r.json();
+    if(!j.ok){ const e = new Error(j.error || 'failed'); e.permanent = true; throw e; }
+  },
+  async flush(){
+    if(!API_URL || this.busy || !this.out.length) return;
+    this.busy = true;
+    try{
+      let bad = false;
+      while(this.out.length){
+        try{ await this.post(this.out[0]); this.out.shift(); this.save(); }
+        catch(e){ if(!e.permanent) throw e; bad = true; this.out.shift(); this.save(); }
+      }
+      if(bad) toast('The shared sheet needs an update before it can save that. Ask Andy.', 6000); else toast('Saved for everyone');
+    }catch(e){ toast('Saved on this phone. It will send when you are online.', 4000); }
+    this.busy = false;
+  },
+  async load(){
+    if(!API_URL) return;
+    await this.flush();
+    try{
+      const j = await (await fetch(API_URL)).json();
+      if(!j.ok) return;
+      const st = {};
+      j.stories.forEach(x => { (st[x.photo] = st[x.photo] || []).push({ who: x.who, text: x.story, at: x.time }); });
+      this.data = { stories: st, turns: j.turns || {}, years: j.years || {} };
+      this.out.forEach(it => this.apply(it));
+      this.save();
+      if(typeof refresh === 'function') refresh();
+    }catch(e){}
+  },
+  year(){ return LS.get('km:year', null); },
+  setYear(y){ LS.set('km:year', y); },
+  who(){ return LS.get('km:who', ''); },
+  setWho(w){ LS.set('km:who', w); }
+};
+
+
+const photos = window.PHOTOS;
+const $ = id => document.getElementById(id);
+const yearOf = p => Store.yearOf(p);
+const YEAR_MIN = 1920, YEAR_MAX = 1968;
+/* Time periods shown for now. A photo goes in a period by its IMG number until someone sets its exact year. */
+const GROUPS = [
+  { id: 'b1932', label: '1932 to 1939', from: 1932, to: 1939, min: 5685, max: 5804, color: '#1f6f6b' },
+  { id: 'b1940', label: '1940 to 1949', from: 1940, to: 1949, min: 5805, max: 6069, color: '#d8553a' },
+  { id: 'b1950', label: '1950 to 1955', from: 1950, to: 1955, min: 6070, max: 99999, color: '#3d6cb3' }
+];
+const UNKNOWN = { id: 'bu', label: 'Year unknown', unk: true };
+const extraGroups = {};
+const numOf = p => parseInt(p.id.replace(/\D/g, ''), 10);
+const orderOf = g => g.unk ? 99999 : g.from;
+function groupOf(p){
+  const y = yearOf(p);
+  if(y){
+    const g = GROUPS.find(g => y >= g.from && y <= g.to); if(g) return g;
+    const d = Math.floor(y / 10) * 10, id = 'd' + d;
+    return extraGroups[id] || (extraGroups[id] = { id, label: d + 's', from: d, to: d + 9, color: '#8a4f9e' });
+  }
+  const n = numOf(p);
+  return GROUPS.find(g => n >= g.min && n <= g.max) || UNKNOWN;
+}
+let groups = [];
+function calcGroups(){
+  const m = new Map(); photos.forEach(p => { const g = groupOf(p); m.set(g.id, g); });
+  groups = [...m.values()].sort((a, b) => orderOf(a) - orderOf(b));
+}
+calcGroups();
+const groupById = id => groups.find(g => g.id === id) || UNKNOWN;
+const storyCount = ps => ps.reduce((n, p) => n + Store.stories(p.id).length, 0);
+let curGroup = null, list = [], idx = 0, mode = 'year';
+const when = p => yearOf(p) ? String(yearOf(p)) : groupOf(p).label;
+const hasStory = p => Store.stories(p.id).length > 0;
+const groupList = () => photos.filter(p => groupOf(p).id === curGroup).sort((a, b) => numOf(a) - numOf(b));
+function hideAll(){ ['home', 'browse', 'storiesView'].forEach(id => { $(id).style.display = 'none'; }); }
+
+function rotCss(id){ const r = Store.rot(id); return r ? 'rotate(' + r + 'deg) scale(' + (r % 180 ? 1.4 : 1) + ')' : ''; }
+
+function drawHome(){
+  calcGroups();
+  const ids = ['IMG_5968', 'IMG_5998', 'IMG_5975'].filter(i => photos.some(p => p.id === i));
+  const pick = ids.length === 3 ? ids.map(i => photos.find(p => p.id === i)) : photos.slice(0, 3);
+  $('collage').innerHTML = '';
+  pick.forEach(p => { const d = document.createElement('div'); d.className = 'pol'; const im = document.createElement('img'); im.src = 'thumbs/' + p.file; im.alt = ''; d.appendChild(im); $('collage').appendChild(d); });
+  const total = storyCount(photos);
+  const withS = photos.filter(hasStory).length;
+  $('goStories').textContent = 'Photos with stories' + (withS ? ' (' + withS + ')' : '');
+  $('stats').textContent = photos.length + ' photos, ' + total + (total === 1 ? ' story' : ' stories') + ' shared so far';
+  const box = $('yrs'); box.innerHTML = '';
+  groups.forEach(g => {
+    const ps = photos.filter(p => groupOf(p).id === g.id), n = storyCount(ps);
+    const b = document.createElement('button');
+    b.className = 'yr' + (g.unk ? ' unk' : '');
+    if(!g.unk) b.style.background = g.color;
+    b.innerHTML = '<b>' + g.label + '</b><span>' + ps.length + (ps.length === 1 ? ' photo' : ' photos') + (n ? ', ' + n + ' with stories' : '') + '</span>' + (g.unk ? '<span>Help us date these</span>' : '');
+    b.onclick = () => { location.hash = g.id; };
+    box.appendChild(b);
+  });
+  const all = [];
+  photos.forEach(p => Store.stories(p.id).forEach(s => all.push({ p, s })));
+  all.sort((a, b) => String(b.s.at).localeCompare(String(a.s.at)));
+  const late = $('late'); late.innerHTML = '';
+  if(!all.length){ late.innerHTML = '<div class="empty-late">No stories yet. Open any photo and tap <b>Add story</b> to be the first.</div>'; }
+  all.slice(0, 3).forEach(({ p, s }) => {
+    const b = document.createElement('button'); b.className = 'late';
+    const im = document.createElement('img'); im.src = 'thumbs/' + p.file; im.alt = ''; im.style.transform = rotCss(p.id);
+    const d = document.createElement('div'); const q = document.createElement('p');
+    q.textContent = s.text.length > 110 ? s.text.slice(0, 110) + '...' : s.text;
+    const sm = document.createElement('small'); sm.textContent = s.who + ', photo from ' + when(p);
+    d.appendChild(q); d.appendChild(sm); b.appendChild(im); b.appendChild(d);
+    b.onclick = () => openPhoto(p);
+    late.appendChild(b);
+  });
+}
+
+function drawYearsBar(){
+  calcGroups();
+  const nav = $('years'); nav.innerHTML = '';
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.textContent = g.label; b.className = g.id === curGroup ? 'on' : '';
+    b.onclick = () => { location.hash = g.id; };
+    nav.appendChild(b);
+  });
+  const on = nav.querySelector('.on'); if(on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function drawGrid(){
+  list = groupList();
+  $('grid').innerHTML = '';
+  $('empty').hidden = list.length > 0;
+  list.forEach((p, i) => {
+    const t = document.createElement('button'); t.className = 'tile';
+    const im = document.createElement('img'); im.loading = 'lazy'; im.src = 'thumbs/' + p.file; im.alt = '';
+    im.style.transform = rotCss(p.id); t.appendChild(im);
+    const n = Store.stories(p.id).length;
+    if(n){ const d = document.createElement('span'); d.className = 'dot'; d.textContent = n; t.appendChild(d); }
+    t.onclick = () => openViewer(i);
+    $('grid').appendChild(t);
+  });
+}
+
+function drawStories(){
+  list = photos.filter(hasStory).sort((a, b) => (orderOf(groupOf(a)) - orderOf(groupOf(b))) || (numOf(a) - numOf(b)));
+  const box = $('slist'); box.innerHTML = '';
+  $('sempty').hidden = list.length > 0;
+  $('stitle').textContent = list.length + (list.length === 1 ? ' photo' : ' photos') + ' with stories';
+  list.forEach((p, i) => {
+    const c = document.createElement('button'); c.className = 'scard';
+    const im = document.createElement('img'); im.src = 'thumbs/' + p.file; im.alt = ''; im.style.transform = rotCss(p.id);
+    const d = document.createElement('div'); d.style.minWidth = '0';
+    const h = document.createElement('h3'); h.textContent = groupOf(p).unk ? 'Year unknown' : 'Photo from ' + when(p); d.appendChild(h);
+    const ss = Store.stories(p.id);
+    ss.slice(0, 2).forEach(x => { const q = document.createElement('p'); const b = document.createElement('b'); b.textContent = x.who + ': '; q.appendChild(b); q.appendChild(document.createTextNode(x.text)); d.appendChild(q); });
+    if(ss.length > 2){ const m = document.createElement('small'); m.textContent = '+ ' + (ss.length - 2) + ' more ' + (ss.length - 2 === 1 ? 'story' : 'stories'); d.appendChild(m); }
+    c.appendChild(im); c.appendChild(d);
+    c.onclick = () => openViewer(i);
+    box.appendChild(c);
+  });
+}
+function showStories(){ mode = 'stories'; curGroup = null; hideAll(); $('storiesView').style.display = 'block'; drawStories(); window.scrollTo(0, 0); }
+function showHome(){ mode = 'year'; curGroup = null; hideAll(); $('home').style.display = 'block'; drawHome(); window.scrollTo(0, 0); }
+function showGroup(id){
+  const first = curGroup !== id || $('browse').style.display !== 'block';
+  mode = 'year'; curGroup = id; hideAll(); $('browse').style.display = 'block';
+  drawYearsBar(); drawGrid(); if(first) window.scrollTo(0, 0);
+}
+function route(){
+  calcGroups();
+  const h = location.hash.slice(1);
+  if(h === 'stories') showStories();
+  else if(groups.some(g => g.id === h)) showGroup(h);
+  else showHome();
+}
+function openPhoto(p){
+  const g = groupOf(p); location.hash = g.id; showGroup(g.id);
+  openViewer(list.indexOf(p));
+}
+
+function fit(){
+  const p = list[idx], r = Store.rot(p.id) % 360, im = $('big'), st = $('stage');
+  const cw = st.clientWidth, ch = st.clientHeight;
+  im.style.transform = 'rotate(' + r + 'deg)';
+  if(r % 180){ im.style.maxWidth = ch + 'px'; im.style.maxHeight = cw + 'px'; }
+  else { im.style.maxWidth = '100%'; im.style.maxHeight = '100%'; }
+}
+function show(){
+  const p = list[idx];
+  $('big').src = 'photos/' + p.file;
+  $('count').textContent = (mode === 'stories' ? 'Stories' : groupById(curGroup).label) + '   ' + (idx + 1) + ' of ' + list.length;
+  $('setYear').textContent = yearOf(p) ? 'Year ' + yearOf(p) : 'Set year';
+  const s = Store.stories(p.id), box = $('stories');
+  box.innerHTML = '';
+  if(!s.length){ box.innerHTML = '<p class="none">No story yet. Tap "Add story" to write what you remember.</p>'; }
+  s.forEach(x => { const q = document.createElement('p'); const b = document.createElement('b'); b.textContent = x.who + ': '; q.appendChild(b); q.appendChild(document.createTextNode(x.text)); box.appendChild(q); });
+  fit();
+}
+
+/* Zoom and pan: pinch, double tap, mouse wheel, or the + and - buttons. Swipe changes photos when not zoomed. */
+const Z = { s: 1, tx: 0, ty: 0 };
+function applyZ(){ $('zoomer').style.transform = 'translate(' + Z.tx + 'px,' + Z.ty + 'px) scale(' + Z.s + ')'; }
+function resetZ(){ Z.s = 1; Z.tx = 0; Z.ty = 0; applyZ(); }
+function clampZ(){
+  const st = $('stage'), mx = st.clientWidth * (Z.s - 1) / 2 + 30, my = st.clientHeight * (Z.s - 1) / 2 + 30;
+  Z.tx = Math.max(-mx, Math.min(mx, Z.tx)); Z.ty = Math.max(-my, Math.min(my, Z.ty));
+  if(Z.s <= 1){ Z.tx = 0; Z.ty = 0; }
+}
+function zoomAt(ns, px, py){
+  ns = Math.max(1, Math.min(6, ns)); const r = ns / Z.s;
+  Z.tx = px - (px - Z.tx) * r; Z.ty = py - (py - Z.ty) * r; Z.s = ns; clampZ(); applyZ();
+}
+(function(){
+  const st = $('stage'), ptrs = new Map();
+  let g = null, pinch = null, lastTap = 0, lastPos = null;
+  const rel = e => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }; };
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const base = (pos) => { g = { start: pos, t: Date.now(), moved: false, tx0: Z.tx, ty0: Z.ty, pinched: false }; };
+  st.addEventListener('pointerdown', e => {
+    if(e.target.closest('.zbtns')) return;
+    try{ st.setPointerCapture(e.pointerId); }catch(_){}
+    const pos = rel(e); ptrs.set(e.pointerId, pos);
+    if(ptrs.size === 1) base(pos);
+    if(ptrs.size === 2){
+      const [a, b] = [...ptrs.values()];
+      pinch = { d0: dist(a, b), m0: mid(a, b), s0: Z.s, tx0: Z.tx, ty0: Z.ty };
+      if(g) g.pinched = true;
+    }
+  });
+  st.addEventListener('pointermove', e => {
+    if(!ptrs.has(e.pointerId)) return;
+    const pos = rel(e); ptrs.set(e.pointerId, pos); lastPos = pos;
+    if(ptrs.size === 2 && pinch){
+      const [a, b] = [...ptrs.values()], ns = Math.max(1, Math.min(6, pinch.s0 * dist(a, b) / pinch.d0)), r = ns / pinch.s0, m = mid(a, b);
+      Z.s = ns; Z.tx = m.x - (pinch.m0.x - pinch.tx0) * r; Z.ty = m.y - (pinch.m0.y - pinch.ty0) * r; clampZ(); applyZ();
+      if(g) g.moved = true;
+    } else if(ptrs.size === 1 && g){
+      if(Math.hypot(pos.x - g.start.x, pos.y - g.start.y) > 8) g.moved = true;
+      if(Z.s > 1){ Z.tx = g.tx0 + pos.x - g.start.x; Z.ty = g.ty0 + pos.y - g.start.y; clampZ(); applyZ(); }
+    }
+  });
+  const end = e => {
+    if(!ptrs.has(e.pointerId)) return;
+    const pos = rel(e); ptrs.delete(e.pointerId);
+    if(ptrs.size === 1){ pinch = null; base([...ptrs.values()][0]); g.pinched = true; return; }
+    if(ptrs.size > 0 || !g) return;
+    pinch = null;
+    const dx = pos.x - g.start.x, dy = pos.y - g.start.y, quick = Date.now() - g.t < 350;
+    if(e.type === 'pointerup' && !g.pinched){
+      if(Z.s <= 1.02 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){ go(dx < 0 ? 1 : -1); lastTap = 0; }
+      else if(!g.moved && quick){
+        const now = Date.now();
+        if(now - lastTap < 350){ if(Z.s > 1.02) { Z.s = 1; Z.tx = 0; Z.ty = 0; applyZ(); } else zoomAt(2.5, pos.x, pos.y); lastTap = 0; }
+        else lastTap = now;
+      }
+    }
+    g = null;
+  };
+  st.addEventListener('pointerup', end);
+  st.addEventListener('pointercancel', end);
+  st.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e); zoomAt(Z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y); }, { passive: false });
+  document.addEventListener('gesturestart', e => { if($('viewer').classList.contains('open')) e.preventDefault(); });
+  $('zin').onclick = () => zoomAt(Z.s * 1.6, 0, 0);
+  $('zout').onclick = () => zoomAt(Z.s / 1.6, 0, 0);
+})();
+function openViewer(i){ idx = i; resetZ(); $('viewer').classList.add('open'); show(); if(!LS.get('km:zhint', false)){ LS.set('km:zhint', true); toast('Pinch or double tap to zoom in', 4000); } }
+function closeViewer(){ $('viewer').classList.remove('open'); resetZ(); if(mode === 'stories') drawStories(); else drawGrid(); if(!list.length){ location.hash = 'home'; } }
+function buildYearPicker(){
+  const box = $('yearGrid'); box.innerHTML = ''; const cur = yearOf(list[idx]);
+  const u = document.createElement('button'); u.className = 'yb unk' + (cur === 0 ? ' on' : ''); u.textContent = 'Not sure of the exact year'; u.onclick = () => chooseYear(0); box.appendChild(u);
+  for(let d = Math.floor(YEAR_MIN / 10) * 10; d <= YEAR_MAX; d += 10){
+    const h = document.createElement('div'); h.className = 'ydec'; h.textContent = d + 's'; box.appendChild(h);
+    const row = document.createElement('div'); row.className = 'yrow';
+    for(let y = d; y < d + 10; y++){
+      if(y < YEAR_MIN || y > YEAR_MAX) continue;
+      const b = document.createElement('button'); b.className = 'yb' + (y === cur ? ' on' : ''); b.textContent = y; b.onclick = () => chooseYear(y); row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+function chooseYear(y){
+  $('yearSheet').classList.remove('open');
+  const p = list[idx]; if(y === yearOf(p)) return;
+  Store.add({ type: 'year', photo: p.id, year: y });
+  calcGroups();
+  const g = groupOf(p);
+  toast(y ? ('Year set to ' + y) : 'Exact year cleared', 2500);
+  if(mode === 'stories'){ show(); return; }
+  list = groupList();
+  if(!list.length){ closeViewer(); return; }
+  const k = list.indexOf(p);
+  if(k >= 0){ idx = k; } else { idx = Math.min(idx, list.length - 1); toast('Moved to ' + g.label, 3000); }
+  resetZ(); show(); drawYearsBar();
+}
+function go(d){ idx = (idx + d + list.length) % list.length; resetZ(); show(); }
+
+$('close').onclick = closeViewer;
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('rot').onclick = () => { const p = list[idx]; Store.add({ type: 'turn', photo: p.id, deg: (Store.rot(p.id) + 90) % 360 }); resetZ(); fit(); };
+$('big').onload = fit;
+window.addEventListener('resize', () => { if($('viewer').classList.contains('open')) fit(); });
+document.addEventListener('keydown', e => {
+  if(!$('viewer').classList.contains('open')) return;
+  if(e.key === 'ArrowLeft') go(-1); if(e.key === 'ArrowRight') go(1); if(e.key === 'Escape') closeViewer();
+});
+$('setYear').onclick = () => { $('toast').style.display = 'none'; buildYearPicker(); $('yearSheet').classList.add('open'); const on = $('yearGrid').querySelector('.yb.on:not(.unk)'); if(on && on.scrollIntoView) on.scrollIntoView({ block: 'center' }); };
+$('yearCancel').onclick = () => $('yearSheet').classList.remove('open');
+$('add').onclick = () => { $('who').value = Store.who(); $('txt').value = ''; $('sheet').classList.add('open'); $('txt').focus(); };
+$('cancel').onclick = () => $('sheet').classList.remove('open');
+$('save').onclick = () => {
+  const who = $('who').value.trim() || 'Family', text = $('txt').value.trim();
+  if(!text){ $('txt').focus(); return; }
+  Store.setWho(who);
+  Store.add({ type: 'story', photo: list[idx].id, year: yearOf(list[idx]), who, story: text });
+  $('sheet').classList.remove('open'); show();
+};
+
+$('goBrowse').onclick = () => { calcGroups(); location.hash = groups[0].id; };
+$('surprise').onclick = () => { openPhoto(photos[Math.floor(Math.random() * photos.length)]); };
+$('helpBtn').onclick = () => $('help').classList.add('open');
+$('helpClose').onclick = () => $('help').classList.remove('open');
+$('toHome').onclick = () => { location.hash = 'home'; };
+$('sHome').onclick = () => { location.hash = 'home'; };
+$('goStories').onclick = () => { location.hash = 'stories'; };
+window.addEventListener('hashchange', route);
+
+function refresh(){
+  if($('storiesView').style.display === 'block'){ const was = list[idx]; drawStories(); if($('viewer').classList.contains('open')){ const k = list.indexOf(was); if(k >= 0){ idx = k; show(); } } }
+  else if($('browse').style.display === 'block'){ drawYearsBar(); drawGrid(); if($('viewer').classList.contains('open')) show(); }
+  else drawHome();
+}
+route();
+Store.load();
+document.addEventListener('visibilitychange', () => { if(!document.hidden) Store.load(); });
+</script>
+</body>
+</html>
