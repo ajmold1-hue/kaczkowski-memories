@@ -426,7 +426,12 @@ const Z = { s: 1, tx: 0, ty: 0 };
 function applyZ(){ $('zoomer').style.transform = 'translate(' + Z.tx + 'px,' + Z.ty + 'px) scale(' + Z.s + ')'; }
 function resetZ(){ Z.s = 1; Z.tx = 0; Z.ty = 0; applyZ(); }
 function clampZ(){
-  const st = $('stage'), mx = st.clientWidth * (Z.s - 1) / 2 + 30, my = st.clientHeight * (Z.s - 1) / 2 + 30;
+  const st = $('stage'), im = $('big'), cw = st.clientWidth, ch = st.clientHeight;
+  const r = (list[idx] ? Store.rot(list[idx].id) : 0) % 360;
+  let iw = im.offsetWidth || cw, ih = im.offsetHeight || ch;
+  if(r % 180){ const t = iw; iw = ih; ih = t; }
+  const ew = iw * Z.s, eh = ih * Z.s;
+  const mx = ew > cw ? (ew - cw) / 2 : 0, my = eh > ch ? (eh - ch) / 2 : 0;
   Z.tx = Math.max(-mx, Math.min(mx, Z.tx)); Z.ty = Math.max(-my, Math.min(my, Z.ty));
   if(Z.s <= 1){ Z.tx = 0; Z.ty = 0; }
 }
@@ -483,7 +488,7 @@ function zoomAt(ns, px, py){
   };
   st.addEventListener('pointerup', end);
   st.addEventListener('pointercancel', end);
-  st.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e); zoomAt(Z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y); }, { passive: false });
+  st.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e); zoomAt(Z.s * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }, { passive: false });
   document.addEventListener('gesturestart', e => { if($('viewer').classList.contains('open')) e.preventDefault(); });
   $('zin').onclick = () => zoomAt(Z.s * 1.6, 0, 0);
   $('zout').onclick = () => zoomAt(Z.s / 1.6, 0, 0);
