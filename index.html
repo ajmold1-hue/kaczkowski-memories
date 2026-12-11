@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kaczkowski Memories">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memories">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#154d4a">
 <title>Kaczkowski Memories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
@@ -341,7 +348,7 @@ const GROUPS = [
 const UNKNOWN = { id: 'bu', label: 'No Date', unk: true };
 const extraGroups = {};
 const numOf = p => parseInt(p.id.replace(/\D/g, ''), 10);
-const orderOf = g => g.unk ? 99999 : g.from;
+const orderOf = g => g.unk ? 0 : g.from;
 function groupOf(p){
   const y = yearOf(p);
   if(y){
