@@ -84,6 +84,11 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 .top button{font-size:20px;color:#fff;background:#2a3440;border:0;border-radius:10px;padding:10px 16px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #zoomer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;will-change:transform}
+.favbtn{position:absolute;left:10px;top:10px;z-index:3;border:0;border-radius:999px;background:#000b;color:#fff;font:700 22px system-ui;padding:12px 18px;box-shadow:0 2px 6px #0008}
+.favbtn.on{background:#d8335f}
+.tile .heart{position:absolute;left:3px;bottom:3px;background:#d8335f;color:#fff;border-radius:999px;font:700 16px system-ui;padding:2px 8px;box-shadow:0 1px 3px #0005}
+.big.heart{background:#b5385a;color:#fff}
+.stt{font-size:24px;font-weight:700;color:var(--tealdk)}
 .zbtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:10px;z-index:3}
 .zbtns button{width:56px;height:56px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:32px;line-height:1;box-shadow:0 2px 6px #0008}
 #stage img{transition:transform .25s;max-width:100%;max-height:100%;-webkit-user-drag:none;pointer-events:none}
@@ -193,6 +198,7 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
     <div class="acts">
       <button class="big coral" id="goBrowse">Look at the photos</button>
       <button class="big teal" id="goStories">Photos with stories</button>
+      <button class="big heart" id="goFavs">My favorites</button>
       <button class="big gold" id="surprise">Surprise me with a photo</button>
       <button class="big ghost" id="helpBtn">How to use this</button>
       <button class="big ghost" id="lockBtn">Lock the app</button>
@@ -219,7 +225,7 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 
 <div id="viewer">
   <div class="top"><button id="close">Back</button><span id="count"></span><button id="setYear">Set year</button></div>
-  <div id="stage"><div id="zoomer"><img id="big" alt=""></div><div class="zbtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div></div>
+  <div id="stage"><button class="favbtn" id="fav" aria-label="Favorite">&#9825; Favorite</button><div id="zoomer"><img id="big" alt=""></div><div class="zbtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div></div>
   <div id="stories"></div>
   <div class="bar">
     <button id="prev">Previous</button>
@@ -237,6 +243,13 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
   <div class="row"><button class="cancel" id="cancel">Cancel</button><button class="save" id="save">Save</button></div>
 </div></div>
 
+<div class="sheet" id="nameSheet"><div class="panel">
+  <h2>What is your name?</h2>
+  <label for="nameIn">Your favorites are saved under your name, so they stay yours.</label>
+  <input id="nameIn" autocomplete="name">
+  <div class="row"><button class="cancel" id="nameCancel">Cancel</button><button class="save" id="nameSave">Save</button></div>
+</div></div>
+
 <div class="sheet" id="help"><div class="panel">
   <h2>How to use Kaczkowski Memories</h2>
   <ol class="steps">
@@ -245,6 +258,7 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
     <li><div><b>Tap Add story</b> and type what you remember: who is in the photo, where it was, and when. Even a few words help.</div></li>
     <li><div><b>Want a closer look?</b> Pinch with two fingers, or double tap, or use the + and - buttons on the photo. Drag to move around. Double tap again to zoom back out.</div></li>
     <li><div><b>Know the year?</b> Tap <b>Set year</b> at the top of the photo and pick it. The photo gets that year, and moves to the right time period if it needs to, for the whole family.</div></li>
+    <li><div><b>Love a photo?</b> Tap <b>Favorite</b> at the top left of the photo. Tap <b>My favorites</b> on the home page to see just your favorites. Each person has their own list.</div></li>
     <li><div><b>Photo sideways?</b> Tap Turn until it looks right.</div></li>
     <li><div><b>Everyone sees your story.</b> What you write is saved for the whole family, with your name next to it. A small number on a photo means someone already added a story. Tap <b>Photos with stories</b> on the home page to read them all.</div></li>
   </ol>
@@ -277,17 +291,24 @@ function toast(msg, ms){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, ms || 2500);
 }
 const Store = {
-  data: Object.assign({ stories: {}, turns: {}, years: {} }, LS.get('km:cache', {})),
+  data: Object.assign({ stories: {}, turns: {}, years: {}, favs: {} }, LS.get('km:cache', {})),
   out: LS.get('km:out', []),
   busy: false,
   stories(id){ return this.data.stories[id] || []; },
   rot(id){ return this.data.turns[id] || 0; },
+  nameKey(){ return String(this.who() || '').trim().toLowerCase(); },
+  isFav(id){ const f = this.data.favs && this.data.favs[this.nameKey()]; return !!(f && f[id]); },
   yearOf(p){ const y = this.data.years[p.id]; return y === undefined ? (p.year || 0) : y; },
   save(){ LS.set('km:cache', this.data); LS.set('km:out', this.out); },
   apply(it){
     if(it.type === 'story'){ (this.data.stories[it.photo] = this.data.stories[it.photo] || []).push({ who: it.who, text: it.story, at: it.time }); }
     else if(it.type === 'turn'){ this.data.turns[it.photo] = it.deg; }
     else if(it.type === 'year'){ this.data.years[it.photo] = it.year; }
+    else if(it.type === 'fav'){
+      this.data.favs = this.data.favs || {};
+      const k = String(it.who || '').trim().toLowerCase(), f = (this.data.favs[k] = this.data.favs[k] || {});
+      if(it.on) f[it.photo] = 1; else delete f[it.photo];
+    }
   },
   add(it){
     it.time = new Date().toISOString();
@@ -322,7 +343,8 @@ const Store = {
       if(!j.ok) return;
       const st = {};
       j.stories.forEach(x => { (st[x.photo] = st[x.photo] || []).push({ who: x.who, text: x.story, at: x.time }); });
-      this.data = { stories: st, turns: j.turns || {}, years: j.years || {} };
+      const fv = {}; Object.keys(j.favs || {}).forEach(k => { fv[k] = {}; j.favs[k].forEach(id => { fv[k][id] = 1; }); });
+      this.data = { stories: st, turns: j.turns || {}, years: j.years || {}, favs: fv };
       this.out.forEach(it => this.apply(it));
       this.save();
       if(typeof refresh === 'function') refresh();
@@ -370,6 +392,7 @@ const storyCount = ps => ps.reduce((n, p) => n + Store.stories(p.id).length, 0);
 let curGroup = null, list = [], idx = 0, mode = 'year';
 const when = p => yearOf(p) ? String(yearOf(p)) : groupOf(p).label;
 const hasStory = p => Store.stories(p.id).length > 0;
+const favList = () => photos.filter(p => Store.isFav(p.id)).sort((a, b) => numOf(a) - numOf(b));
 const groupList = () => photos.filter(p => groupOf(p).id === curGroup).sort((a, b) => numOf(a) - numOf(b));
 function hideAll(){ ['home', 'browse', 'storiesView'].forEach(id => { $(id).style.display = 'none'; }); }
 
@@ -384,6 +407,7 @@ function drawHome(){
   const total = storyCount(photos);
   const withS = photos.filter(hasStory).length;
   $('goStories').textContent = 'Photos with stories' + (withS ? ' (' + withS + ')' : '');
+  const nf = favList().length; $('goFavs').textContent = '\u2665 My favorites' + (nf ? ' (' + nf + ')' : '');
   $('stats').textContent = photos.length + ' photos, ' + total + (total === 1 ? ' story' : ' stories') + ' shared so far';
   const box = $('yrs'); box.innerHTML = '';
   groups.forEach(g => {
@@ -415,6 +439,7 @@ function drawHome(){
 function drawYearsBar(){
   calcGroups();
   const nav = $('years'); nav.innerHTML = '';
+  if(mode === 'favs'){ const t = document.createElement('span'); t.className = 'serif stt'; t.textContent = '\u2665 My favorites'; nav.appendChild(t); return; }
   groups.forEach(g => {
     const b = document.createElement('button');
     b.textContent = g.label; b.className = g.id === curGroup ? 'on' : '';
@@ -424,8 +449,9 @@ function drawYearsBar(){
   const on = nav.querySelector('.on'); if(on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function drawGrid(){
-  list = groupList();
+  list = mode === 'favs' ? favList() : groupList();
   $('grid').innerHTML = '';
+  $('empty').textContent = mode === 'favs' ? 'No favorites yet. Open a photo and tap the heart to add it here.' : 'No photos for this year yet.';
   $('empty').hidden = list.length > 0;
   list.forEach((p, i) => {
     const t = document.createElement('button'); t.className = 'tile';
@@ -433,6 +459,7 @@ function drawGrid(){
     im.style.transform = rotCss(p.id); t.appendChild(im);
     const n = Store.stories(p.id).length;
     if(n){ const d = document.createElement('span'); d.className = 'dot'; d.textContent = n; t.appendChild(d); }
+    if(Store.isFav(p.id) && mode !== 'favs'){ const h = document.createElement('span'); h.className = 'heart'; h.textContent = '\u2665'; t.appendChild(h); }
     t.onclick = () => openViewer(i);
     $('grid').appendChild(t);
   });
@@ -457,6 +484,10 @@ function drawStories(){
   });
 }
 function showStories(){ mode = 'stories'; curGroup = null; hideAll(); $('storiesView').style.display = 'block'; drawStories(); window.scrollTo(0, 0); }
+function showFavs(){
+  mode = 'favs'; curGroup = null; hideAll(); $('browse').style.display = 'block';
+  drawYearsBar(); drawGrid(); window.scrollTo(0, 0);
+}
 function showHome(){ mode = 'year'; curGroup = null; hideAll(); $('home').style.display = 'block'; drawHome(); window.scrollTo(0, 0); }
 function showGroup(id){
   const first = curGroup !== id || $('browse').style.display !== 'block';
@@ -467,6 +498,7 @@ function route(){
   calcGroups();
   const h = location.hash.slice(1);
   if(h === 'stories') showStories();
+  else if(h === 'favs') showFavs();
   else if(groups.some(g => g.id === h)) showGroup(h);
   else showHome();
 }
@@ -485,7 +517,8 @@ function fit(){
 function show(){
   const p = list[idx];
   $('big').src = 'photos/' + p.file + PV;
-  $('count').textContent = (mode === 'stories' ? 'Stories' : groupById(curGroup).label) + '   ' + (idx + 1) + ' of ' + list.length;
+  $('count').textContent = (mode === 'stories' ? 'Stories' : mode === 'favs' ? 'Favorites' : groupById(curGroup).label) + '   ' + (idx + 1) + ' of ' + list.length;
+  const fv = Store.isFav(p.id); $('fav').className = 'favbtn' + (fv ? ' on' : ''); $('fav').innerHTML = (fv ? '&#9829; Favorite' : '&#9825; Favorite');
   $('setYear').textContent = yearOf(p) ? 'Year ' + yearOf(p) : 'Set year';
   const s = Store.stories(p.id), box = $('stories');
   box.innerHTML = '';
@@ -520,7 +553,7 @@ function zoomAt(ns, px, py){
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const base = (pos) => { g = { start: pos, t: Date.now(), moved: false, tx0: Z.tx, ty0: Z.ty, pinched: false }; };
   st.addEventListener('pointerdown', e => {
-    if(e.target.closest('.zbtns')) return;
+    if(e.target.closest('.zbtns') || e.target.closest('.favbtn')) return;
     try{ st.setPointerCapture(e.pointerId); }catch(_){}
     const pos = rel(e); ptrs.set(e.pointerId, pos);
     if(ptrs.size === 1) base(pos);
@@ -567,7 +600,7 @@ function zoomAt(ns, px, py){
   $('zout').onclick = () => zoomAt(Z.s / 1.6, 0, 0);
 })();
 function openViewer(i){ idx = i; resetZ(); $('viewer').classList.add('open'); show(); if(!LS.get('km:zhint', false)){ LS.set('km:zhint', true); toast('Pinch or double tap to zoom in', 4000); } }
-function closeViewer(){ $('viewer').classList.remove('open'); resetZ(); if(mode === 'stories') drawStories(); else drawGrid(); if(!list.length){ location.hash = 'home'; } }
+function closeViewer(){ $('viewer').classList.remove('open'); resetZ(); if(mode === 'stories') drawStories(); else drawGrid(); if(!list.length && mode !== 'favs'){ location.hash = 'home'; } }
 function buildYearPicker(){
   const box = $('yearGrid'); box.innerHTML = ''; const cur = yearOf(list[idx]);
   const u = document.createElement('button'); u.className = 'yb unk' + (cur === 0 ? ' on' : ''); u.textContent = 'Not sure of the exact year'; u.onclick = () => chooseYear(0); box.appendChild(u);
@@ -588,7 +621,7 @@ function chooseYear(y){
   calcGroups();
   const g = groupOf(p);
   toast(y ? ('Year set to ' + y) : 'Exact year cleared', 2500);
-  if(mode === 'stories'){ show(); return; }
+  if(mode === 'stories' || mode === 'favs'){ show(); return; }
   list = groupList();
   if(!list.length){ closeViewer(); return; }
   const k = list.indexOf(p);
@@ -627,11 +660,28 @@ $('helpClose').onclick = () => $('help').classList.remove('open');
 $('toHome').onclick = () => { location.hash = 'home'; };
 $('sHome').onclick = () => { location.hash = 'home'; };
 $('goStories').onclick = () => { location.hash = 'stories'; };
+$('goFavs').onclick = () => { location.hash = 'favs'; };
+function doFav(p){
+  const on = !Store.isFav(p.id);
+  Store.add({ type: 'fav', photo: p.id, who: Store.who(), on: on ? 1 : 0 });
+  toast(on ? 'Added to your favorites' : 'Removed from your favorites', 2200);
+  show();
+}
+$('fav').onclick = () => {
+  const p = list[idx];
+  if(!Store.who()){ $('nameIn').value = ''; $('nameSheet').classList.add('open'); $('nameIn').focus(); return; }
+  doFav(p);
+};
+$('nameCancel').onclick = () => $('nameSheet').classList.remove('open');
+$('nameSave').onclick = () => {
+  const n = $('nameIn').value.trim(); if(!n){ $('nameIn').focus(); return; }
+  Store.setWho(n); $('nameSheet').classList.remove('open'); doFav(list[idx]);
+};
 window.addEventListener('hashchange', route);
 
 function refresh(){
   if($('storiesView').style.display === 'block'){ const was = list[idx]; drawStories(); if($('viewer').classList.contains('open')){ const k = list.indexOf(was); if(k >= 0){ idx = k; show(); } } }
-  else if($('browse').style.display === 'block'){ drawYearsBar(); drawGrid(); if($('viewer').classList.contains('open')) show(); }
+  else if($('browse').style.display === 'block'){ if(mode === 'favs' && $('viewer').classList.contains('open')){ show(); return; } drawYearsBar(); drawGrid(); if($('viewer').classList.contains('open')) show(); }
   else drawHome();
 }
 route();
