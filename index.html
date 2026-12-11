@@ -84,6 +84,7 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 .top button{font-size:20px;color:#fff;background:#2a3440;border:0;border-radius:10px;padding:10px 16px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #zoomer{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;will-change:transform}
+.viewing main{display:none!important}
 .favbtn{position:absolute;left:10px;top:10px;z-index:3;border:0;border-radius:999px;background:#000b;color:#fff;font:700 22px system-ui;padding:12px 18px;box-shadow:0 2px 6px #0008}
 .favbtn.on{background:#d8335f}
 .tile .heart{position:absolute;left:3px;bottom:3px;background:#d8335f;color:#fff;border-radius:999px;font:700 16px system-ui;padding:2px 8px;box-shadow:0 1px 3px #0005}
@@ -599,8 +600,9 @@ function zoomAt(ns, px, py){
   $('zin').onclick = () => zoomAt(Z.s * 1.6, 0, 0);
   $('zout').onclick = () => zoomAt(Z.s / 1.6, 0, 0);
 })();
-function openViewer(i){ idx = i; resetZ(); $('viewer').classList.add('open'); show(); if(!LS.get('km:zhint', false)){ LS.set('km:zhint', true); toast('Pinch or double tap to zoom in', 4000); } }
-function closeViewer(){ $('viewer').classList.remove('open'); resetZ(); if(mode === 'stories') drawStories(); else drawGrid(); if(!list.length && mode !== 'favs'){ location.hash = 'home'; } }
+let viewScroll = 0;
+function openViewer(i){ idx = i; resetZ(); viewScroll = window.scrollY || 0; document.body.classList.add('viewing'); $('viewer').classList.add('open'); show(); if(!LS.get('km:zhint', false)){ LS.set('km:zhint', true); toast('Pinch or double tap to zoom in', 4000); } }
+function closeViewer(){ $('viewer').classList.remove('open'); document.body.classList.remove('viewing'); window.scrollTo(0, viewScroll); resetZ(); if(mode === 'stories') drawStories(); else drawGrid(); if(!list.length && mode !== 'favs'){ location.hash = 'home'; } }
 function buildYearPicker(){
   const box = $('yearGrid'); box.innerHTML = ''; const cur = yearOf(list[idx]);
   const u = document.createElement('button'); u.className = 'yb unk' + (cur === 0 ? ' on' : ''); u.textContent = 'Not sure of the exact year'; u.onclick = () => chooseYear(0); box.appendChild(u);
@@ -677,6 +679,13 @@ $('nameSave').onclick = () => {
   const n = $('nameIn').value.trim(); if(!n){ $('nameIn').focus(); return; }
   Store.setWho(n); $('nameSheet').classList.remove('open'); doFav(list[idx]);
 };
+function fixSheets(){
+  const vv = window.visualViewport; if(!vv) return;
+  document.querySelectorAll('.sheet.open').forEach(sh => { sh.style.top = vv.offsetTop + 'px'; sh.style.height = vv.height + 'px'; sh.style.bottom = 'auto'; });
+  if(document.querySelector('.sheet.open') && vv.offsetTop > 0) window.scrollTo(0, 0);
+}
+if(window.visualViewport){ visualViewport.addEventListener('resize', fixSheets); visualViewport.addEventListener('scroll', fixSheets); }
+new MutationObserver(fixSheets).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 window.addEventListener('hashchange', route);
 
 function refresh(){
