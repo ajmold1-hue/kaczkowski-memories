@@ -98,6 +98,14 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 .bar{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr;gap:8px;padding:10px 10px calc(env(safe-area-inset-bottom) + 12px);background:#12161b}
 .bar button{font-size:19px;color:#fff;background:#2a3440;border:0;border-radius:12px;padding:15px 4px}
 .bar button.main{background:var(--coral)}
+#stories .readbtn{display:block;width:100%;margin:2px 0 6px;font:700 20px system-ui;color:#12161b;background:#ffd978;border:0;border-radius:12px;padding:12px}
+#stories .peek{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 0;color:#dfe7ee}
+.rcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.rcard .who{font:700 20px system-ui;color:var(--tealdk)}
+.rcard .when{font:16px system-ui;color:var(--muted);margin-left:8px}
+.rcard p{font-size:23px;line-height:1.4;margin:8px 0;white-space:pre-wrap;color:var(--ink)}
+.rcard .edit{font:700 19px system-ui;color:#fff;background:var(--coral);border:0;border-radius:10px;padding:10px 16px}
+#readBody{max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
 /* sheets */
 .sheet{position:fixed;inset:0;background:rgba(10,14,18,.65);display:none;align-items:flex-end;z-index:30}
 .sheet.open{display:flex}
@@ -119,7 +127,7 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 .yb.on{background:var(--teal);color:#fff}
 .yb.unk{width:100%;margin-top:12px;border-style:dashed;border-color:#8a96a3;color:var(--ink);font-size:21px;padding:15px 0}
 .tip{background:#fff7e0;border:2px dashed var(--gold);border-radius:14px;padding:12px;font-size:18px;line-height:1.35;margin-top:4px}
-#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:#000c;color:#fff;font:18px system-ui;padding:10px 18px;border-radius:999px;z-index:40;display:none;max-width:90vw;text-align:center}
+#toast{pointer-events:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:#000c;color:#fff;font:18px system-ui;padding:10px 18px;border-radius:999px;z-index:40;display:none;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gate-on body>*:not(#gate){display:none!important}
 #gate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:var(--paper);background-image:radial-gradient(#e9dcc2 1px,transparent 1px);background-size:22px 22px}
@@ -237,11 +245,17 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
 </div>
 
 <div class="sheet" id="sheet"><div class="panel">
-  <h2>Tell the story</h2>
+  <h2 id="storyHead">Tell the story</h2>
   <label for="who">Your name</label><input id="who" autocomplete="name">
   <label for="txt">Who is in the photo, where, and when? What do you remember?</label>
   <textarea id="txt"></textarea>
   <div class="row"><button class="cancel" id="cancel">Cancel</button><button class="save" id="save">Save</button></div>
+</div></div>
+
+<div class="sheet" id="readSheet"><div class="panel">
+  <h2 id="readTitle">Stories</h2>
+  <div id="readBody"></div>
+  <div class="row"><button class="cancel" id="readClose">Close</button><button class="save" id="readAdd">Add a story</button></div>
 </div></div>
 
 <div class="sheet" id="nameSheet"><div class="panel">
@@ -258,6 +272,8 @@ h2.sec{font-family:"Playfair Display",Georgia,serif;font-size:27px;margin:28px 0
     <li><div><b>Tap a photo</b> to make it big. Swipe left or right, or tap Next and Previous, to move through the photos.</div></li>
     <li><div><b>Tap Add story</b> and type what you remember: who is in the photo, where it was, and when. Even a few words help.</div></li>
     <li><div><b>Want a closer look?</b> Pinch with two fingers, or double tap, or use the + and - buttons on the photo. Drag to move around. Double tap again to zoom back out.</div></li>
+    <li><div><b>Read the stories.</b> When a photo has stories, tap the yellow <b>Read the story</b> button under the photo. The full stories open in big print.</div></li>
+    <li><div><b>Add to your story.</b> In the big print view, tap <b>Edit</b> under your own story to add more or fix it. Only you can edit your own stories.</div></li>
     <li><div><b>Know the year?</b> Tap <b>Set year</b> at the top of the photo and pick it. The photo gets that year, and moves to the right time period if it needs to, for the whole family.</div></li>
     <li><div><b>Love a photo?</b> Tap <b>Favorite</b> at the top left of the photo. Tap <b>My favorites</b> on the home page to see just your favorites. Each person has their own list.</div></li>
     <li><div><b>Photo sideways?</b> Tap Turn until it looks right.</div></li>
@@ -303,6 +319,10 @@ const Store = {
   save(){ LS.set('km:cache', this.data); LS.set('km:out', this.out); },
   apply(it){
     if(it.type === 'story'){ (this.data.stories[it.photo] = this.data.stories[it.photo] || []).push({ who: it.who, text: it.story, at: it.time }); }
+    else if(it.type === 'edit'){
+      const a = this.data.stories[it.photo] || [], k = String(it.who || '').trim().toLowerCase();
+      const x = a.find(q => q.at === it.at && String(q.who).trim().toLowerCase() === k); if(x) x.text = it.story;
+    }
     else if(it.type === 'turn'){ this.data.turns[it.photo] = it.deg; }
     else if(it.type === 'year'){ this.data.years[it.photo] = it.year; }
     else if(it.type === 'fav'){
@@ -524,7 +544,13 @@ function show(){
   const s = Store.stories(p.id), box = $('stories');
   box.innerHTML = '';
   if(!s.length){ box.innerHTML = '<p class="none">No story yet. Tap "Add story" to write what you remember.</p>'; }
-  s.forEach(x => { const q = document.createElement('p'); const b = document.createElement('b'); b.textContent = x.who + ': '; q.appendChild(b); q.appendChild(document.createTextNode(x.text)); box.appendChild(q); });
+  else {
+    const b = document.createElement('button'); b.className = 'readbtn';
+    b.textContent = s.length === 1 ? 'Read the story' : 'Read the ' + s.length + ' stories';
+    b.onclick = openRead; box.appendChild(b);
+    const q = document.createElement('p'); q.className = 'peek'; const w = document.createElement('b'); w.textContent = s[0].who + ': ';
+    q.appendChild(w); q.appendChild(document.createTextNode(s[0].text)); q.onclick = openRead; box.appendChild(q);
+  }
   fit();
 }
 
@@ -645,16 +671,48 @@ document.addEventListener('keydown', e => {
 });
 $('setYear').onclick = () => { $('toast').style.display = 'none'; buildYearPicker(); $('yearSheet').classList.add('open'); const on = $('yearGrid').querySelector('.yb.on:not(.unk)'); if(on && on.scrollIntoView) on.scrollIntoView({ block: 'center' }); };
 $('yearCancel').onclick = () => $('yearSheet').classList.remove('open');
-$('add').onclick = () => { $('who').value = Store.who(); $('txt').value = ''; $('sheet').classList.add('open'); $('txt').focus(); };
-$('cancel').onclick = () => $('sheet').classList.remove('open');
+$('add').onclick = () => { editing = null; $('storyHead').textContent = 'Tell the story'; $('who').readOnly = false; $('who').value = Store.who(); $('txt').value = ''; $('sheet').classList.add('open'); $('txt').focus(); };
+$('cancel').onclick = () => { editing = null; $('who').readOnly = false; $('sheet').classList.remove('open'); };
 $('save').onclick = () => {
-  const who = $('who').value.trim() || 'Family', text = $('txt').value.trim();
+  const text = $('txt').value.trim();
   if(!text){ $('txt').focus(); return; }
+  if(editing){
+    Store.add({ type: 'edit', photo: list[idx].id, at: editing.at, who: editing.who, story: text });
+    editing = null; $('who').readOnly = false; $('sheet').classList.remove('open'); show(); toast('Story updated', 2200); return;
+  }
+  const who = $('who').value.trim() || 'Family';
   Store.setWho(who);
   Store.add({ type: 'story', photo: list[idx].id, year: yearOf(list[idx]), who, story: text });
   $('sheet').classList.remove('open'); show();
 };
 
+let editing = null;
+function fmtDate(at){ const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+function openRead(){
+  const p = list[idx], ss = Store.stories(p.id), body = $('readBody'), me = Store.nameKey();
+  $('readTitle').textContent = ss.length === 1 ? 'The story' : 'The stories';
+  body.innerHTML = '';
+  ss.forEach(x => {
+    const c = document.createElement('div'); c.className = 'rcard';
+    const h = document.createElement('div'); const w = document.createElement('span'); w.className = 'who'; w.textContent = x.who; h.appendChild(w);
+    const dt = fmtDate(x.at); if(dt){ const e = document.createElement('span'); e.className = 'when'; e.textContent = dt; h.appendChild(e); }
+    const t = document.createElement('p'); t.textContent = x.text; c.appendChild(h); c.appendChild(t);
+    if(me && String(x.who).trim().toLowerCase() === me && x.at){
+      const b = document.createElement('button'); b.className = 'edit'; b.textContent = 'Edit my story';
+      b.onclick = () => { $('readSheet').classList.remove('open'); startEdit(x); };
+      c.appendChild(b);
+    }
+    body.appendChild(c);
+  });
+  $('readSheet').classList.add('open');
+}
+function startEdit(x){
+  editing = x; $('storyHead').textContent = 'Edit your story';
+  $('who').value = x.who; $('who').readOnly = true; $('txt').value = x.text;
+  $('sheet').classList.add('open'); $('txt').focus();
+}
+$('readClose').onclick = () => $('readSheet').classList.remove('open');
+$('readAdd').onclick = () => { $('readSheet').classList.remove('open'); $('add').onclick(); };
 $('goBrowse').onclick = () => { calcGroups(); location.hash = groups[0].id; };
 $('surprise').onclick = () => { openPhoto(photos[Math.floor(Math.random() * photos.length)]); };
 $('helpBtn').onclick = () => $('help').classList.add('open');
